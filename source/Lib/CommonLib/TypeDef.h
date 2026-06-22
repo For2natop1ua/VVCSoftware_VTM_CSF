@@ -67,6 +67,8 @@
 
 //########### place macros to be be kept below this line ###############
 
+#define JVET_DEV_CSF_SCALING_LIST                         1 // 0: standard VTM; 1: enable CSF-weighted scaling list experiment
+
 #define GDR_ENABLED   1
 
 #if GDR_ENABLED

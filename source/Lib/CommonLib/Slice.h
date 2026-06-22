@@ -94,6 +94,9 @@ public:
   void       checkDcOfMatrix();
   bool       xParseScalingList(const std::string &fileName);
   void       setDefaultScalingList();
+#if JVET_DEV_CSF_SCALING_LIST
+  void       setCSFScalingList();
+#endif
   bool       isNotDefaultScalingList();
 
   bool operator==( const ScalingList& other )

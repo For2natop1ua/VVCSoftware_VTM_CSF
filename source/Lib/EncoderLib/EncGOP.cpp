@@ -3302,7 +3302,11 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
 
     xPicInitLMCS(pcPic, picHeader, pcSlice);
 
-    if( pcSlice->getSPS()->getScalingListFlag() && m_pcCfg->getUseScalingListId() == SCALING_LIST_FILE_READ )
+    if( pcSlice->getSPS()->getScalingListFlag() && (m_pcCfg->getUseScalingListId() == SCALING_LIST_FILE_READ
+#if JVET_DEV_CSF_SCALING_LIST
+      || m_pcCfg->getUseCSFScalingList()
+#endif
+      ) )
     {
       picHeader->setExplicitScalingListEnabledFlag( true );
       pcSlice->setExplicitScalingListUsed( true );
@@ -3625,7 +3629,11 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
         m_pcSAO->setReshaper( m_pcReshaper );
       }
 
-      if( pcSlice->getSPS()->getScalingListFlag() && m_pcCfg->getUseScalingListId() == SCALING_LIST_FILE_READ )
+      if( pcSlice->getSPS()->getScalingListFlag() && (m_pcCfg->getUseScalingListId() == SCALING_LIST_FILE_READ
+#if JVET_DEV_CSF_SCALING_LIST
+        || m_pcCfg->getUseCSFScalingList()
+#endif
+        ) )
       {
         picHeader->setExplicitScalingListEnabledFlag(true);
         pcSlice->setExplicitScalingListUsed(true);
@@ -4017,7 +4025,11 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
       }
 
       // only 1 SCALING LIST data for 1 picture
-      if( pcSlice->getSPS()->getScalingListFlag() && ( m_pcCfg->getUseScalingListId() == SCALING_LIST_FILE_READ ) )
+      if( pcSlice->getSPS()->getScalingListFlag() && ( m_pcCfg->getUseScalingListId() == SCALING_LIST_FILE_READ
+#if JVET_DEV_CSF_SCALING_LIST
+        || m_pcCfg->getUseCSFScalingList()
+#endif
+        ) )
       {
         const int             apsId    = picHeader->getScalingListAPSId();
         ParameterSetMap<APS> *apsMapSl = m_pcEncLib->getApsMap(ApsType::SCALING_LIST);

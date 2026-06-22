@@ -1280,6 +1280,9 @@ bool EncAppCfg::parseCfg( int argc, char* argv[] )
   ("EntryPointsPresent",                              m_entryPointPresentFlag,                           true, "0: entry points is not present; 1 entry points may be present in slice header")
   ("ScalingList",                                     m_useScalingListId,                    SCALING_LIST_OFF, "0/off: no scaling list, 1/default: default scaling lists, 2/file: scaling lists specified in ScalingListFile")
   ("ScalingListFile",                                 m_scalingListFileName,                       std::string(""), "Scaling list file name. Use an empty string to produce help.")
+#if JVET_DEV_CSF_SCALING_LIST
+  ("CSFScalingList",                                  m_useCSFScalingList,                          false, "Use CSF-weighted scaling lists for perceptual quantization")
+#endif
   ("DisableScalingMatrixForLFNST",                    m_disableScalingMatrixForLfnstBlks,                true, "Disable scaling matrices, when enabled, for LFNST-coded blocks")
   ("DisableScalingMatrixForAlternativeColourSpace",   m_disableScalingMatrixForAlternativeColourSpace,  false, "Disable scaling matrices when the colour space is not equal to the designated colour space of scaling matrix")
   ("ScalingMatrixDesignatedColourSpace",              m_scalingMatrixDesignatedColourSpace,              true, "Indicates if the designated colour space of scaling matrices is equal to the original colour space")
@@ -4278,6 +4281,9 @@ bool EncAppCfg::xCheckParameter()
   xConfirmPara(m_confWinBottom % SPS::getWinUnitY(m_chromaFormatIdc) != 0,
                "Bottom conformance window offset must be an integer multiple of the specified chroma subsampling");
   xConfirmPara(m_explicitScalingWindowEnabled && (m_scalingRatioHor != 1.0 || m_scalingRatioVer != 1.0 || m_gopBasedRPREnabledFlag), "ScalingWindow cannot be enabled when GOPBasedRPR is enabled");
+#if JVET_DEV_CSF_SCALING_LIST
+  xConfirmPara(m_useCSFScalingList && m_useScalingListId != SCALING_LIST_OFF, "CSFScalingList cannot be combined with ScalingList default/file modes");
+#endif
   xConfirmPara(m_scalWinLeft    % SPS::getWinUnitX(m_chromaFormatIdc) != 0, "Left scaling window offset must be an integer multiple of the specified chroma subsampling");
   xConfirmPara(m_scalWinRight   % SPS::getWinUnitX(m_chromaFormatIdc) != 0, "Right scaling window offset must be an integer multiple of the specified chroma subsampling");
   xConfirmPara(m_scalWinTop     % SPS::getWinUnitY(m_chromaFormatIdc) != 0, "Top scaling window offset must be an integer multiple of the specified chroma subsampling");
@@ -5504,6 +5510,9 @@ void EncAppCfg::xPrintParameter()
   msg(VERBOSE, " WaveFrontSynchro:%d WaveFrontSubstreams:%d", m_entropyCodingSyncEnabledFlag ? 1 : 0,
       wavefrontSubstreams);
   msg( VERBOSE, " ScalingList:%d ", m_useScalingListId );
+#if JVET_DEV_CSF_SCALING_LIST
+  msg( VERBOSE, "CSFScalingList:%d ", m_useCSFScalingList ? 1 : 0 );
+#endif
   msg( VERBOSE, "TMVPMode:%d ", m_TMVPModeId );
   msg( VERBOSE, " DQ:%d ", m_depQuantEnabledFlag);
   msg( VERBOSE, " SignBitHidingFlag:%d ", m_signDataHidingEnabledFlag);

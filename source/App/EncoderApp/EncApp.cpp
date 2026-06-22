@@ -443,7 +443,11 @@ void EncApp::xInitLibCfg( int layerIdx )
     CHECK(m_noSignDataHidingConstraintFlag && m_signDataHidingEnabledFlag, "SDH shall be deactivated when m_bNoSignDataHidingConstraintFlag is equal to 1");
 
     m_cEncLib.setNoApsConstraintFlag(m_noApsConstraintFlag);
-    CHECK(m_noApsConstraintFlag && (m_lmcsEnabled || (m_useScalingListId != SCALING_LIST_OFF)), "LMCS and explict scaling list shall be deactivated when m_noApsConstraintFlag is equal to 1");
+    bool explicitScalingListEnabled = m_useScalingListId != SCALING_LIST_OFF;
+#if JVET_DEV_CSF_SCALING_LIST
+    explicitScalingListEnabled |= m_useCSFScalingList;
+#endif
+    CHECK(m_noApsConstraintFlag && (m_lmcsEnabled || explicitScalingListEnabled), "LMCS and explict scaling list shall be deactivated when m_noApsConstraintFlag is equal to 1");
 
     m_cEncLib.setNoMrlConstraintFlag(m_noMrlConstraintFlag);
     CHECK(m_noMrlConstraintFlag && m_MRL, "MRL shall be deactivated when m_noMrlConstraintFlag is equal to 1");
@@ -476,7 +480,7 @@ void EncApp::xInitLibCfg( int layerIdx )
     CHECK(m_noLmcsConstraintFlag && m_lmcsEnabled, "LMCS shall be deactivated when m_noLmcsConstraintFlag is equal to 1");
 
     m_cEncLib.setNoExplicitScaleListConstraintFlag(m_noExplicitScaleListConstraintFlag);
-    CHECK(m_noExplicitScaleListConstraintFlag && m_useScalingListId != SCALING_LIST_OFF, "Explicit scaling list shall be deactivated when m_noExplicitScaleListConstraintFlag is equal to 1");
+    CHECK(m_noExplicitScaleListConstraintFlag && explicitScalingListEnabled, "Explicit scaling list shall be deactivated when m_noExplicitScaleListConstraintFlag is equal to 1");
 
     m_cEncLib.setNoVirtualBoundaryConstraintFlag(m_noVirtualBoundaryConstraintFlag);
     CHECK(m_noVirtualBoundaryConstraintFlag && m_virtualBoundariesEnabledFlag, "Virtuall boundaries shall be deactivated when m_noVirtualBoundaryConstraintFlag is equal to 1");
@@ -1322,6 +1326,9 @@ void EncApp::xInitLibCfg( int layerIdx )
   m_cEncLib.setSliceLevelAlf                                     ( m_sliceLevelAlf  );
   m_cEncLib.setUseScalingListId                                  ( m_useScalingListId  );
   m_cEncLib.setScalingListFileName                               ( m_scalingListFileName );
+#if JVET_DEV_CSF_SCALING_LIST
+  m_cEncLib.setUseCSFScalingList                                 ( m_useCSFScalingList );
+#endif
   m_cEncLib.setDisableScalingMatrixForLfnstBlks                  ( m_disableScalingMatrixForLfnstBlks);
   m_cEncLib.setDisableScalingMatrixForAlternativeColourSpace(m_disableScalingMatrixForAlternativeColourSpace);
 

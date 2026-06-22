@@ -887,6 +887,9 @@ protected:
 
   ScalingListMode m_useScalingListId;                         ///< using quantization matrix
   std::string m_scalingListFileName;                          ///< quantization matrix file name
+#if JVET_DEV_CSF_SCALING_LIST
+  bool      m_useCSFScalingList;                               ///< use CSF-weighted scaling lists
+#endif
   bool      m_disableScalingMatrixForLfnstBlks;
   bool      m_disableScalingMatrixForAlternativeColourSpace;
   bool      m_scalingMatrixDesignatedColourSpace;

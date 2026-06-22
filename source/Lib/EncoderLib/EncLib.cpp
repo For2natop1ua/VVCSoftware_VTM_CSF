@@ -538,11 +538,26 @@ void EncLib::xInitScalingLists( SPS &sps, APS &aps )
 
   Quant* quant = getTrQuant()->getQuant();
 
-  if(getUseScalingListId() == SCALING_LIST_OFF)
+  if(getUseScalingListId() == SCALING_LIST_OFF
+#if JVET_DEV_CSF_SCALING_LIST
+    && !getUseCSFScalingList()
+#endif
+    )
   {
     quant->setFlatScalingList(maxLog2TrDynamicRange, sps.getBitDepths());
     quant->setUseScalingList(false);
   }
+#if JVET_DEV_CSF_SCALING_LIST
+  else if(getUseCSFScalingList())
+  {
+    aps.getScalingList().setCSFScalingList();
+    aps.getScalingList().setChromaScalingListPresentFlag(isChromaEnabled(sps.getChromaFormatIdc()));
+    quant->setScalingList( &( aps.getScalingList() ), maxLog2TrDynamicRange, sps.getBitDepths() );
+    quant->setUseScalingList(true);
+
+    sps.setDisableScalingMatrixForLfnstBlks(getDisableScalingMatrixForLfnstBlks());
+  }
+#endif
   else if(getUseScalingListId() == SCALING_LIST_DEFAULT)
   {
     aps.getScalingList().setDefaultScalingList ();
@@ -569,7 +584,11 @@ void EncLib::xInitScalingLists( SPS &sps, APS &aps )
     THROW("error : ScalingList == " << getUseScalingListId() << " not supported\n");
   }
 
-  if( getUseScalingListId() == SCALING_LIST_FILE_READ )
+  if( getUseScalingListId() == SCALING_LIST_FILE_READ
+#if JVET_DEV_CSF_SCALING_LIST
+    || getUseCSFScalingList()
+#endif
+    )
   {
     // Prepare delta's:
     for (uint32_t scalingListId = 0; scalingListId < 28; scalingListId++)
@@ -1565,7 +1584,11 @@ void EncLib::xInitSPS( SPS& sps )
     sps.setMaxNumReorderPics(m_maxNumReorderPics[i], i);
   }
 
-  sps.setScalingListFlag ( (m_useScalingListId == SCALING_LIST_OFF) ? 0 : 1 );
+  sps.setScalingListFlag ( (m_useScalingListId == SCALING_LIST_OFF
+#if JVET_DEV_CSF_SCALING_LIST
+                             && !m_useCSFScalingList
+#endif
+                            ) ? 0 : 1 );
   if (sps.getUseColorTrans() && sps.getScalingListFlag())
   {
     sps.setScalingMatrixForAlternativeColourSpaceDisabledFlag( m_disableScalingMatrixForAlternativeColourSpace );

@@ -32,12 +32,15 @@
  */
 
 #include "CommonDef.h"
+#include "CSFWeights.h"
 #include "Unit.h"
 #include "Slice.h"
 #include "Picture.h"
 #include "dtrace_next.h"
 
 #include "UnitTools.h"
+
+#include <algorithm>
 
 Slice::Slice()
   : m_poc(0)
@@ -2407,6 +2410,30 @@ void ScalingList::setDefaultScalingList()
     processDefaultMatrix(scalingListId);
   }
 }
+
+#if JVET_DEV_CSF_SCALING_LIST
+/** set CSF-weighted quantization matrix to array
+*/
+void ScalingList::setCSFScalingList()
+{
+  for (uint32_t scalingListId = 0; scalingListId < 28; scalingListId++)
+  {
+    const int matrixSize = (scalingListId < SCALING_LIST_1D_START_4x4) ? 2 : (scalingListId < SCALING_LIST_1D_START_8x8) ? 4 : 8;
+    const int csfSize    = std::max(matrixSize, 4);
+    int      *dst        = getScalingListAddress(scalingListId);
+
+    for (int y = 0; y < matrixSize; y++)
+    {
+      for (int x = 0; x < matrixSize; x++)
+      {
+        dst[y * matrixSize + x] = CSF::interpCSF(y, x, csfSize);
+      }
+    }
+
+    setScalingListDC(scalingListId, SCALING_LIST_DC);
+  }
+}
+#endif
 /** check if use default quantization matrix
  * \returns true if the scaling list is not equal to the default quantization matrix
 */
